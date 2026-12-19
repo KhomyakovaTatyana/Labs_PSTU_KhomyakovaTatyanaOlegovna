@@ -1,5 +1,5 @@
 #include <iostream>
-#include <windows.h>
+#include <clocale>
 using namespace std;
 //Односвязный список
 struct Node{
@@ -108,28 +108,41 @@ void printS(Node* head){
 void sortS(Node*& head){
     Node*sorted = nullptr;
     Node* p = head;
+    int step = 1;
+    cout << "Сортировка вставками односвязного списка\n";
+    cout << "Исходный список: ";
+    printS(head);
     while(p!=nullptr){
         Node* next = p->next;
         Node*q = sorted;
         Node* prev = nullptr;
+        cout << "\nШаг " << step++ << endl;
+        cout << "Берем элемент: " << p->data << endl;
         //Ищем место для вставки элемента
         while (q != nullptr && q ->data <= p->data){
+            cout << p->data << " > " << q->data << " - переходим дальше\n";
             prev = q;
             q = q->next;
         }
         //Вставляем элемент в начало
         if (prev == nullptr){
+            cout << "Вставляем " << p->data << " в начало списка\n"; 
             p->next = sorted;
             sorted = p;
         }
         //Вставляем элемент в середину или в конец
         else{
+            cout << "Вставляем " << p->data << " после элемента " << prev->data << endl; 
             prev->next = p;
             p->next = q;
         }
+        cout << "Список после вставки: ";
+        printS(sorted);
         p = next;
     }
     head = sorted;
+    cout << "Итоговый список: ";
+    printS(head);
 }
 //Удвоение списка
 void doubleS(Node*& head){
@@ -282,19 +295,33 @@ void printD(DNode* head) {
 void sortD(DNode*& head, DNode*& tail) {
     if (head == nullptr) return;
     DNode* p = head->next;
+    int step = 1;
+     cout << "Сортировка вставками двусвязного списка\n";
     while (p != nullptr) {
         int y = p->data;
+        cout << "\nШаг " << step++ << endl;
+        cout << "Берем элемент: " << y << endl;
         DNode* q = p->prev;
         while (q != nullptr && q->data > y) {
+            cout << "Перемещаем " << q->data << " вправо вместо " << q->next->data << endl;
             q->next->data = q->data;
+            cout << "После перемещения: ";
+            printD(head);
             q = q->prev;
         }
-        if (q == nullptr)
+        if (q == nullptr){
             head->data = y;
-        else
+        }
+        else{
             q->next->data = y;
+        }
+        cout << "Вставляем " << y << endl;
+        cout << "Список после вставки: ";
+        printD(head);
         p = p->next;
     }
+    cout << "Итоговый список: ";
+    printD(head);
 }
 //Удвоение списка
 void doubleD(DNode*& head, DNode*& tail) {
@@ -315,7 +342,7 @@ void doubleD(DNode*& head, DNode*& tail) {
     }
 }
 int main(){
-    SetConsoleOutputCP(CP_UTF8);
+    setlocale(LC_ALL, ".UTF8");
     Node* head = NULL;
     DNode* headD = NULL;
     DNode* tailD = NULL;
