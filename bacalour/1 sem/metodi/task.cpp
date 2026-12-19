@@ -62,7 +62,6 @@ double func3(double (*Fr)(double), double a, double b, double eps){
 double func4(double(*F)(double), double a, double b, double eps){
     double c;
     int n = 0;
-    cout << "Метод половинного деления:\n";
     while(fabs(a-b) >= eps){
         c = (a+b)/2;
         cout << "x" << ++n << " = " << c << endl;
