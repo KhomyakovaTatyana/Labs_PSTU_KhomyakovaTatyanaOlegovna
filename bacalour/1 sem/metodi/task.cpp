@@ -1,42 +1,73 @@
 #include <iostream>
-#include <clocale>
 #include <cmath>
+#include <clocale>
 using namespace std;
-//Функция
 double F(double x){
     return exp(x) - exp(-x) - 2;
 }
-//Метод итераций
-/*Чтобы найти лямбду нужно, чтобы выполнилось условие сходмости метода интеграций: |1+l*F'(x)| < 1(начальная формула f(x) = х + l*F'(x)), для сходимости достаточно, чтобы
-модуль производной был меньше 1, чтобы новые приближения приближались к корню. Сначала нужно вычислить производную функции: F'(x) = exp(x) - exp(-x).
-Т.к. дан отрезок [0, 1], то нужно подставить границы и найти значения производной в данных точках: 2<F'(x)<3.086. При раскрытии модуля
-получается: -1 < 1+l*F'(x) < 1 => -2 < l*F'(x) < 0. Делим обе части на производную: -2/F'(x) < l < 0 => -2/3.086 < l < 0(чтобы условие
-вып. на всем отрезке берем самое строгое ограничение) => -0.648 < l < 0. Для значения l можно выбрать любое значение из интервала. */
-double Iteration(double(*func)(double), double x0, double lambda, double eps){
-    double x1;
+double f(double x){
+    return exp(x) + exp(-x);
+}
+//Метод Ньютона
+double func1(double (*F)(double), double(*f)(double), double a, double b, double eps){
+    double x0 = b;
     int n = 0;
-    cout << "Метод итерации:\n";
-    //Используется цикл do-while, потому что неизвестно начальное условие остановки
+    double x1;
     do{
-        x1 = x0 + lambda * func(x0);
-        cout << "x" << ++n << " = " << x1 <<endl;
-        if (fabs(x1 - x0) <= eps){
+        x1 = x0 - F(x0)/f(x0);
+        cout << "x" << ++n << " = " << x1 << endl;
+        if (fabs(x0 - x1) <= eps){
             break;
         }
         x0 = x1;
     }while(true);
-    return x1;
+    return x1; 
 }
-//Метод половинного деления
-double HalfDivision(double(*func)(double), double a, double b, double eps){
+//Метод итераций
+double Fi(double x){
+    return log(exp(-x) + 2);
+}
+double func2(double (*Fi)(double), double a, double b, double eps){
+    double x0 = a;
+    int n = 0;
+    double x1;
+    do{
+        x1 = Fi(x0);
+        cout << "x" << ++n << " = " << x1 << endl;
+        if (fabs(x0 - x1) <= eps){
+            break;
+        }
+        x0 = x1;
+    }while(true);
+    return x1; 
+}
+//Метод релаксации
+double Fr(double x){
+    return x - 0.39*(exp(x) - exp(-x) - 2);
+}
+double func3(double (*Fr)(double), double a, double b, double eps){
+    double x0 = a;
+    int n = 0;
+    double x1;
+    do{
+        x1 = Fr(x0);
+        cout << "x" << ++n << " = " << x1 << endl;
+        if (fabs(x0 - x1) <= eps){
+            break;
+        }
+        x0 = x1;
+    }while(true);
+    return x1; 
+}
+double func4(double(*F)(double), double a, double b, double eps){
     double c;
     int n = 0;
     cout << "Метод половинного деления:\n";
-    while(b-a >= eps){
+    while(fabs(a-b) >= eps){
         c = (a+b)/2;
         cout << "x" << ++n << " = " << c << endl;
         //Если произведение меньше или равно 0, значит на отрезке [a, c] есть корень
-        if (func(a) * func(c) <= 0){
+        if (F(a) * F(c) <= 0){
             b = c;
         }else{
             a = c;
@@ -49,17 +80,13 @@ int main(){
     double a = 0;
     double b = 1;
     double eps = 0.001;
-    double x0 = (a+b)/2;
-    double lambda = -0.25;
-
-    cout << "Уравнение: exp(x) - exp(-x) - 2 = 0" << endl;
-    cout << "Отрезок: [0, 1]" << endl;
-    cout << "Заданная точность: " << eps << endl;
-
-    double root1 = Iteration(F, x0, lambda, eps);
-    cout << "\nКорень методом итерации: "<<root1<< endl;
-    double root2 = HalfDivision(F, a, b, eps);
-    cout << "\nКорень методом половинного деления: "<<root2 << endl;
-    cout << "Точное значение: 0.8814\n";
+    cout << "Метод касательных: " << endl;
+    cout << "Корень методом касательных: " << func1(F, f, a, b, eps) << endl;
+    cout << "Метод итераций: " << endl;
+    cout << "Корень методом итераций: " << func2(Fi, a, b, eps) << endl;
+    cout << "Метод релаксации: " << endl;
+    cout << "Корень методом релаксации: " << func3(Fr, a, b, eps) << endl;
+    cout << "Метод половинного деления: " << endl;
+    cout << "Корень методом половинного деления: " << func4(F, a, b, eps);
     return 0;
 }
