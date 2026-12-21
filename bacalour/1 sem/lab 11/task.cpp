@@ -341,6 +341,58 @@ void doubleD(DNode*& head, DNode*& tail) {
         p = p->next;
     }
 }
+//Удаление элемента с заданным номером
+void deleteByNumber(DNode*& head, DNode*& tail, int number){
+    if (number < 1 || head == nullptr) return;
+    DNode* p = head;
+    for (int i = 1; p != nullptr && i < number; i++){
+        p = p->next;
+    }
+    if (p == nullptr){
+        cout << "Такого номера нет\n";
+        return;
+    }
+    if (p->prev != nullptr)
+        p->prev->next = p->next;
+    else
+        head = p->next;
+    if (p->next != nullptr)
+        p->next->prev = p->prev;
+    else
+        tail = p->prev;
+    delete p;
+}
+//Добавление k элементов перед и после заданного ключа
+void addAroundKey(DNode*& head, DNode*& tail, int key, int k){
+    // Ищем ключ
+    DNode* p = head;
+    while (p != nullptr && p->data != key){
+        p = p->next;
+    }
+    if (p == nullptr){
+        cout << "Ключ не найден\n";
+        return;
+    }
+    // Вставляем k элементов перед ключом
+    cout << "Введите " << k << " элементов перед ключом:\n";
+    for (int i = 0; i < k; i++){
+        int x;
+        cin >> x;
+        addBeforeD(head, tail, key, x);
+    }
+    // Заново находим ключ (после вставок указатель p мог сместиться)
+    p = head;
+    while (p != nullptr && p->data != key){
+        p = p->next;
+    }
+    // Вставляем k элементов после ключа
+    cout << "Введите " << k << " элементов после ключа:\n";
+    for (int i = 0; i < k; i++){
+        int x;
+        cin >> x;
+        addAfterD(head, tail, key, x);
+    }
+}
 int main(){
     setlocale(LC_ALL, ".UTF8");
     Node* head = NULL;
@@ -454,6 +506,25 @@ int main(){
     cout << "\nПосле удвоения:\n";
     printS(head);
     printD(headD);
+
+    //Удаление элемента с заданным номером
+    cout << "\nВведите номер удаляемого элемента: ";
+    int number;
+    cin >> number;
+    deleteByNumber(headD, tailD, number);
+    cout << "Двусвязный список после удаления элемента " << number << ":\n";
+    printD(headD);
+
+    //Добавление k элементов до и после заданного ключа
+    cout << "\nВведите ключ, вокруг которого добавляем: ";
+    int key;
+    cin >> key;
+    cout << "Введите количество элементов K: ";
+    cin >> k;
+    addAroundKey(headD, tailD, key, k);
+    cout << "Двусвязный список после добавления вокруг ключа " << key << ":\n";
+    printD(headD);
+
     return 0;
 }
 
