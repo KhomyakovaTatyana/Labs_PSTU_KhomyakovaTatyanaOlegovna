@@ -106,6 +106,7 @@ void printS(Node* head){
 }
 //Сортировка методом вставки по возрастанию
 void sortS(Node*& head){
+    //новая часть изначально пустая, добавляем по одному узлу
     Node*sorted = nullptr;
     Node* p = head;
     int step = 1;
@@ -113,12 +114,13 @@ void sortS(Node*& head){
     cout << "Исходный список: ";
     printS(head);
     while(p!=nullptr){
+        //p переставим в другой список, поэтому адрес следующего элемента надо знать заранее
         Node* next = p->next;
         Node*q = sorted;
         Node* prev = nullptr;
         cout << "\nШаг " << step++ << endl;
         cout << "Берем элемент: " << p->data << endl;
-        //Ищем место для вставки элемента
+        //Ищем место для вставки элемента, идем по sorted пока числа не больше p
         while (q != nullptr && q ->data <= p->data){
             cout << p->data << " > " << q->data << " - переходим дальше\n";
             prev = q;
@@ -140,6 +142,7 @@ void sortS(Node*& head){
         printS(sorted);
         p = next;
     }
+    //когда старый список кончился
     head = sorted;
     cout << "Итоговый список: ";
     printS(head);
@@ -294,14 +297,17 @@ void printD(DNode* head) {
 //Сортировка списка методом вставки
 void sortD(DNode*& head, DNode*& tail) {
     if (head == nullptr) return;
+    //Создаем указатель p, он указыввает на первый элемент неотсортированной части
     DNode* p = head->next;
     int step = 1;
-     cout << "Сортировка вставками двусвязного списка\n";
+    cout << "Сортировка вставками двусвязного списка\n";
     while (p != nullptr) {
         int y = p->data;
         cout << "\nШаг " << step++ << endl;
         cout << "Берем элемент: " << y << endl;
+        //q идет влево от p уже от отсортированной части
         DNode* q = p->prev;
+        //пока q существует и его значение больше y этот элемент сдвигается вправо
         while (q != nullptr && q->data > y) {
             cout << "Перемещаем " << q->data << " вправо вместо " << q->next->data << endl;
             q->next->data = q->data;
